@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <title>Flowers Showroom</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--pink:#e8a0b0;--pink-light:#fdf0f3;--pink-dark:#c97a8e;--text:#2c2c2c;--muted:#888;--white:#fff;--r:16px;--shadow:0 2px 16px rgba(201,122,142,.1)}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--white);color:var(--text);min-height:100vh;padding-bottom:80px}
+    .header{background:var(--white);border-bottom:2px solid var(--pink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+    .logo-name{font-size:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+    .logo-line{height:2px;background:linear-gradient(90deg,var(--pink),transparent);margin-top:3px;width:100px;border-radius:2px}
+    .logo-sub{font-size:10px;color:var(--pink-dark);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+    .cart-btn{position:relative;background:none;border:none;cursor:pointer;font-size:24px;padding:4px}
+    .cart-badge{position:absolute;top:-2px;right:-2px;background:var(--pink-dark);color:#fff;font-size:10px;font-weight:700;width:18px;height:18px;border-radius:50%;display:none;align-items:center;justify-content:center}
+    .nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+    .nav::-webkit-scrollbar{display:none}
+    .nav-btn{background:var(--pink-light);border:1.5px solid transparent;border-radius:20px;padding:6px 16px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--muted);font-weight:500;transition:all .2s}
+    .nav-btn.active{background:var(--pink);border-color:var(--pink-dark);color:#fff;font-weight:700}
+    .banner{margin:0 16px 16px;background:linear-gradient(135deg,var(--pink-light),#fff5f7);border:1.5px solid var(--pink);border-radius:var(--r);padding:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .banner h2{font-size:18px;font-weight:700;margin-bottom:4px}
+    .banner p{font-size:13px;color:var(--muted)}
+    .banner-emoji{font-size:52px;flex-shrink:0}
+    .sec-title{font-size:16px;font-weight:700;padding:0 16px 10px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+    .card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);border:1.5px solid #f5e4ea;overflow:hidden;transition:transform .15s}
+    .card:active{transform:scale(.97)}
+    .card-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:60px;background:linear-gradient(135deg,var(--pink-light),#fff5f7)}
+    .card-body{padding:10px}
+    .card-name{font-size:13px;font-weight:700;margin-bottom:2px}
+    .card-desc{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4}
+    .card-footer{display:flex;align-items:center;justify-content:space-between}
+    .card-price{font-size:15px;font-weight:700;color:var(--pink-dark)}
+    .add-btn{background:var(--pink);border:none;border-radius:8px;color:#fff;font-size:18px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .add-btn:active{background:var(--pink-dark)}
+    .feat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+    .feat-card{background:var(--pink-light);border:1.5px solid var(--pink);border-radius:var(--r);padding:16px;text-align:center}
+    .feat-icon{font-size:32px;margin-bottom:8px}
+    .feat-title{font-size:13px;font-weight:700}
+    .feat-desc{font-size:11px;color:var(--muted);margin-top:4px}
+    .cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center}
+    .cart-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f5e4ea}
+    .ci-emoji{font-size:36px}
+    .ci-info{flex:1}
+    .ci-name{font-size:14px;font-weight:700}
+    .ci-price{font-size:13px;color:var(--pink-dark);margin-top:2px}
+    .cart-qty{display:flex;align-items:center;gap:8px}
+    .qty-btn{background:var(--pink-light);border:1.5px solid var(--pink);border-radius:8px;width:28px;height:28px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pink-dark)}
+    .qty-num{font-size:15px;font-weight:700;min-width:20px;text-align:center}
+    .cart-total{padding:16px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--pink)}
+    .order-form{padding:0 16px}
+    .form-group{margin-bottom:14px}
+    .form-label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block}
+    .form-input,.form-select,.form-textarea{width:100%;border:1.5px solid var(--pink);border-radius:10px;padding:10px 14px;font-size:14px;background:var(--pink-light);color:var(--text);outline:none;font-family:inherit;transition:border-color .2s}
+    .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--pink-dark)}
+    .form-textarea{min-height:80px;resize:none}
+    .copt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1.5px solid var(--pink);border-radius:12px;margin:0 16px 10px;cursor:pointer;background:#fff;transition:background .2s}
+    .copt:active{background:var(--pink-light)}
+    .copt-icon{font-size:30px}
+    .copt-text{flex:1}
+    .copt-title{font-size:14px;font-weight:700}
+    .copt-desc{font-size:12px;color:var(--muted)}
+    .copt-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--pink);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+    .copt.selected .copt-check{background:var(--pink-dark);border-color:var(--pink-dark);color:#fff}
+    .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--pink);display:flex;z-index:200}
+    .tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;background:none;border:none;cursor:pointer;font-size:10px;color:var(--muted);gap:3px;font-family:inherit;transition:color .2s}
+    .tab-btn .ti{font-size:22px}
+    .tab-btn.active{color:var(--pink-dark);font-weight:700}
+    .checkout-btn{position:fixed;bottom:72px;left:16px;right:16px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(201,122,142,.35);z-index:150;transition:opacity .2s}
+    .checkout-btn:active{opacity:.85}
+    .page{display:none}
+    .page.active{display:block}
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#2c2c2c;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;z-index:999}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .success{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;text-align:center;min-height:60vh}
+    .success-icon{font-size:80px;margin-bottom:16px;animation:pop .4s ease}
+    @keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.1)}100%{transform:scale(1)}}
+    .contact-row{display:flex;align-items:center;gap:12px;padding:14px;background:var(--pink-light);border:1.5px solid var(--pink);border-radius:12px}
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="logo-name">Flowers</div>
+    <div class="logo-line"></div>
+    <div class="logo-sub">Showroom</div>
+  </div>
+  <button class="cart-btn" onclick="switchTab('cart')">
+    🛒<span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</header>
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: CATALOG -->
+<div class="page active" id="page-catalog">
+  <nav class="nav">
+    <button class="nav-btn active" onclick="filterCat('all',this)">Всі</button>
+    <button class="nav-btn" onclick="filterCat('bouquet',this)">💐 Букети</button>
+    <button class="nav-btn" onclick="filterCat('mono',this)">🌹 Моно</button>
+    <button class="nav-btn" onclick="filterCat('seasonal',this)">🌸 Сезонні</button>
+    <button class="nav-btn" onclick="filterCat('gift',this)">🎁 З подарунком</button>
+  </nav>
+  <div class="banner">
+    <div><h2>Весняна колекція</h2><p>Свіжі квіти щодня<br>Доставка за 2 год</p></div>
+    <div class="banner-emoji">🌷</div>
+  </div>
+  <p class="sec-title">Каталог</p>
+  <div class="grid" id="catalogGrid"></div>
+  <br>
+</div>
+
+<!-- PAGE: CUSTOM BOUQUET -->
+<div class="page" id="page-custom">
+  <div style="padding:16px 16px 8px">
+    <p class="sec-title" style="padding:0 0 4px">🎨 Своя композиція</p>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5">Склади букет під себе — зберемо за 3 години</p>
+  </div>
+  <br>
+  <p class="sec-title" style="padding:0 16px 8px">Оберіть квіти</p>
+  <div id="customFlowers"></div>
+  <br>
+  <p class="sec-title" style="padding:0 16px 8px">Розмір</p>
+  <div id="customSize"></div>
+  <br>
+  <p class="sec-title" style="padding:0 16px 8px">Обгортка</p>
+  <div id="customWrap"></div>
+  <br>
+  <div style="padding:0 16px 16px">
+    <div style="background:var(--pink-light);border:1.5px solid var(--pink);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px;font-weight:700">Вартість:</span>
+      <span style="font-size:20px;font-weight:700;color:var(--pink-dark)" id="customPrice">₴0</span>
+    </div>
+  </div>
+  <br><br><br>
+  <button class="checkout-btn" onclick="addCustomToCart()">Додати до кошика</button>
+</div>
+
+<!-- PAGE: CART -->
+<div class="page" id="page-cart">
+  <div id="cartContent"></div>
+  <div id="orderFormBlock" style="display:none">
+    <p class="sec-title" style="padding:16px 16px 4px">Оформлення</p>
+    <p style="font-size:12px;color:var(--muted);padding:0 16px 12px">Введіть дані для доставки</p>
+    <div class="order-form">
+      <div class="form-group">
+        <label class="form-label">Ваше ім'я</label>
+        <input class="form-input" id="inputName" placeholder="Олена"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Телефон</label>
+        <input class="form-input" id="inputPhone" type="tel" placeholder="+380"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Спосіб отримання</label>
+        <select class="form-select" id="inputDelivery">
+          <option value="delivery">🚚 Доставка</option>
+          <option value="pickup">🏪 Самовивіз</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Адреса</label>
+        <input class="form-input" id="inputAddress" placeholder="м. Київ, вул. Хрещатик 1"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Час доставки</label>
+        <input class="form-input" id="inputTime" type="time" value="12:00"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Текст листівки / Побажання</label>
+        <textarea class="form-textarea" id="inputNote" placeholder="Наприклад: З днем народження!"></textarea>
+      </div>
+      <br>
+      <button class="checkout-btn" style="position:static;width:100%;margin-bottom:20px" onclick="placeOrder()">
+        Підтвердити замовлення
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: INFO -->
+<div class="page" id="page-info">
+  <div style="padding:20px 16px">
+    <p class="sec-title" style="padding:0 0 12px">Про нас</p>
+    <div style="background:var(--pink-light);border:1.5px solid var(--pink);border-radius:var(--r);padding:16px;margin-bottom:14px">
+      <div style="font-size:32px;margin-bottom:8px">🌸</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px">Flowers Showroom</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6">
+        Ми створюємо квіткові композиції з любов'ю з 2018 року. Щодня свіжі квіти з власної теплиці та перевірених постачальників.
+      </div>
+    </div>
+    <p class="sec-title" style="padding:0 0 10px">Чому обирають нас</p>
+    <div class="feat-grid" style="margin-bottom:20px">
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Доставка за 2 год</div><div class="feat-desc">По всьому місту</div></div>
+      <div class="feat-card"><div class="feat-icon">🌿</div><div class="feat-title">Свіжі квіти</div><div class="feat-desc">Щоденне поповнення</div></div>
+      <div class="feat-card"><div class="feat-icon">💝</div><div class="feat-title">Листівка в подарунок</div><div class="feat-desc">До кожного букета</div></div>
+      <div class="feat-card"><div class="feat-icon">🔄</div><div class="feat-title">Гарантія свіжості</div><div class="feat-desc">Або повернемо кошти</div></div>
+    </div>
+    <p class="sec-title" style="padding:0 0 10px">Контакти</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="contact-row"><span style="font-size:24px">📞</span><div><div style="font-size:13px;font-weight:700">Телефон</div><div style="font-size:12px;color:var(--muted)">+38 (000) 000-00-00</div></div></div>
+      <div class="contact-row"><span style="font-size:24px">💬</span><div><div style="font-size:13px;font-weight:700">Telegram</div><div style="font-size:12px;color:var(--muted)">@flowersshowroom</div></div></div>
+      <div class="contact-row"><span style="font-size:24px">📍</span><div><div style="font-size:13px;font-weight:700">Адреса</div><div style="font-size:12px;color:var(--muted)">м. Київ, вул. Квіткова 12</div></div></div>
+    </div>
+    <br>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<nav class="bottom-bar">
+  <button class="tab-btn active" id="tab-catalog" onclick="switchTab('catalog')"><span class="ti">🏪</span>Каталог</button>
+  <button class="tab-btn" id="tab-custom" onclick="switchTab('custom')"><span class="ti">🎨</span>Своя</button>
+  <button class="tab-btn" id="tab-cart" onclick="switchTab('cart')"><span class="ti">🛒</span>Кошик</button>
+  <button class="tab-btn" id="tab-info" onclick="switchTab('info')"><span class="ti">ℹ️</span>Про нас</button>
+</nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#ffffff'); }
+
+  // ── PRODUCTS ──
+  const products = [
+    { id:1, name:'Рожева мрія',        emoji:'💐', price:890,  cat:'bouquet',  desc:'Піони, троянди, евкаліпт' },
+    { id:2, name:'Червона пристрасть', emoji:'🌹', price:650,  cat:'mono',     desc:'15 голландських троянд' },
+    { id:3, name:'Ніжність весни',     emoji:'🌸', price:1100, cat:'seasonal', desc:'Сезонні квіти + макаруни' },
+    { id:4, name:'Сонячний день',      emoji:'🌻', price:750,  cat:'bouquet',  desc:'Соняшники, альстромерія' },
+    { id:5, name:'Лавандовий сон',     emoji:'💜', price:980,  cat:'bouquet',  desc:'Лаванда, ромашки, зелень' },
+    { id:6, name:'Тюльпани',           emoji:'🌷', price:520,  cat:'seasonal', desc:'25 весняних тюльпанів' },
+    { id:7, name:'Білий ангел',        emoji:'🤍', price:1350, cat:'gift',     desc:'Букет + свічка + листівка' },
+    { id:8, name:'Ромашковий луг',     emoji:'🌼', price:680,  cat:'mono',     desc:'Ромашки з декоративною зеленню' },
+  ];
+  let cart = [];
+
+  // ── CATALOG ──
+  function renderCatalog(cat) {
+    const items = cat === 'all' ? products : products.filter(p => p.cat === cat);
+    document.getElementById('catalogGrid').innerHTML = items.map(p => `
+    <div class="card">
+      <div class="card-img">${p.emoji}</div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <span class="card-price">₴${p.price}</span>
+          <button class="add-btn" onclick="addToCart(${p.id})">+</button>
+        </div>
+      </div>
+    </div>`).join('');
+  }
+
+  function filterCat(cat, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCatalog(cat);
+  }
+
+  // ── CART ──
+  function addToCart(id) {
+    const p = products.find(x => x.id === id);
+    const ex = cart.find(x => x.id === id);
+    if (ex) ex.qty++; else cart.push({ ...p, qty: 1 });
+    updateBadge();
+    showToast(p.emoji + ' Додано до кошика');
+  }
+
+  function updateBadge() {
+    const n = cart.reduce((s, x) => s + x.qty, 0);
+    const b = document.getElementById('cartBadge');
+    b.style.display = n ? 'flex' : 'none';
+    b.textContent = n;
+  }
+
+  function renderCart() {
+    const c = document.getElementById('cartContent');
+    const f = document.getElementById('orderFormBlock');
+    if (!cart.length) {
+      c.innerHTML = `<div class="cart-empty">
+      <div style="font-size:60px;margin-bottom:12px">🛒</div>
+      <h3 style="font-size:18px;font-weight:700">Кошик порожній</h3>
+      <p style="margin-top:6px;font-size:13px">Додайте квіти з каталогу</p>
+    </div>`;
+      f.style.display = 'none'; return;
+    }
+    const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+    c.innerHTML = `<div style="padding-top:8px">
+    ${cart.map(i => `
+      <div class="cart-item">
+        <div class="ci-emoji">${i.emoji}</div>
+        <div class="ci-info">
+          <div class="ci-name">${i.name}</div>
+          <div class="ci-price">₴${i.price} × ${i.qty} = ₴${i.price * i.qty}</div>
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+        </div>
+      </div>`).join('')}
+    <div class="cart-total">
+      <span style="font-size:15px;font-weight:700">Разом:</span>
+      <span style="font-size:22px;font-weight:700;color:var(--pink-dark)">₴${total}</span>
+    </div>
+  </div>`;
+    f.style.display = 'block';
+  }
+
+  function changeQty(id, d) {
+    const i = cart.find(x => x.id === id); if (!i) return;
+    i.qty += d;
+    if (i.qty <= 0) cart = cart.filter(x => x.id !== id);
+    updateBadge(); renderCart();
+  }
+
+  // ── CUSTOM BOUQUET ──
+  const flowers = [
+    { id:'rose',  name:'Троянди',    emoji:'🌹', price:120 },
+    { id:'peony', name:'Піони',      emoji:'🌸', price:160 },
+    { id:'lily',  name:'Лілії',      emoji:'💐', price:100 },
+    { id:'tulip', name:'Тюльпани',   emoji:'🌷', price:80  },
+    { id:'sun',   name:'Соняшники',  emoji:'🌻', price:70  },
+  ];
+  const sizes = [
+    { id:'s', name:'Маленький', emoji:'🤏', stems:7,  mult:1   },
+    { id:'m', name:'Середній',  emoji:'👐', stems:15, mult:1.6 },
+    { id:'l', name:'Великий',   emoji:'💐', stems:25, mult:2.4 },
+  ];
+  const wraps = [
+    { id:'paper',  name:'Крафтовий папір',  emoji:'🤎', price:50  },
+    { id:'ribbon', name:'Атласна стрічка',  emoji:'🎀', price:80  },
+    { id:'box',    name:'Квіткова коробка', emoji:'📦', price:150 },
+  ];
+  let cs = { flowers:[], size:'s', wrap:'paper' };
+
+  function renderCustom() {
+    document.getElementById('customFlowers').innerHTML = flowers.map(f => `
+    <div class="copt ${cs.flowers.includes(f.id)?'selected':''}" onclick="toggleFlower('${f.id}')">
+      <span class="copt-icon">${f.emoji}</span>
+      <div class="copt-text"><div class="copt-title">${f.name}</div><div class="copt-desc">₴${f.price}/стебло</div></div>
+      <div class="copt-check">${cs.flowers.includes(f.id)?'✓':''}</div>
+    </div>`).join('');
+
+    document.getElementById('customSize').innerHTML = sizes.map(s => `
+    <div class="copt ${cs.size===s.id?'selected':''}" onclick="selSize('${s.id}')">
+      <span class="copt-icon">${s.emoji}</span>
+      <div class="copt-text"><div class="copt-title">${s.name}</div><div class="copt-desc">${s.stems} стебел</div></div>
+      <div class="copt-check">${cs.size===s.id?'✓':''}</div>
+    </div>`).join('');
+
+    document.getElementById('customWrap').innerHTML = wraps.map(w => `
+    <div class="copt ${cs.wrap===w.id?'selected':''}" onclick="selWrap('${w.id}')">
+      <span class="copt-icon">${w.emoji}</span>
+      <div class="copt-text"><div class="copt-title">${w.name}</div><div class="copt-desc">+₴${w.price}</div></div>
+      <div class="copt-check">${cs.wrap===w.id?'✓':''}</div>
+    </div>`).join('');
+
+    calcCustom();
+  }
+
+  function toggleFlower(id) {
+    const i = cs.flowers.indexOf(id);
+    if (i >= 0) cs.flowers.splice(i, 1); else cs.flowers.push(id);
+    renderCustom();
+  }
+  function selSize(id) { cs.size = id; renderCustom(); }
+  function selWrap(id) { cs.wrap = id; renderCustom(); }
+
+  function calcCustom() {
+    const sz = sizes.find(s => s.id === cs.size);
+    const wr = wraps.find(w => w.id === cs.wrap);
+    const avg = cs.flowers.length
+            ? cs.flowers.reduce((s,id) => s + flowers.find(f=>f.id===id).price, 0) / cs.flowers.length
+            : 0;
+    const total = Math.round(avg * sz.stems * sz.mult) + wr.price;
+    document.getElementById('customPrice').textContent = '₴' + total;
+    return total;
+  }
+
+  function addCustomToCart() {
+    if (!cs.flowers.length) { showToast('Оберіть хоча б один вид квітів'); return; }
+    const sz = sizes.find(s => s.id === cs.size);
+    const price = calcCustom();
+    cart.push({ id:'c_'+Date.now(), name:'Своя композиція ('+sz.name+')', emoji:'🎨', price, qty:1 });
+    updateBadge();
+    showToast('🎨 Композицію додано!');
+    switchTab('cart');
+  }
+
+  // ── ORDER ──
+  function placeOrder() {
+    const name = document.getElementById('inputName').value.trim();
+    const phone = document.getElementById('inputPhone').value.trim();
+    if (!name || !phone) { showToast('Заповніть імʼя та телефон'); return; }
+    const total = cart.reduce((s,x) => s + x.price*x.qty, 0);
+    if (tg) {
+      tg.sendData(JSON.stringify({
+        name, phone, total,
+        items: cart.map(x => `${x.emoji} ${x.name} x${x.qty} = ₴${x.price*x.qty}`).join('\n')
+      }));
+    }
+    cart = []; updateBadge();
+    document.getElementById('cartContent').innerHTML = `
+    <div class="success">
+      <div class="success-icon">🌸</div>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:8px">Замовлення прийнято!</h2>
+      <p style="font-size:14px;color:var(--muted);line-height:1.6">
+        Дякуємо, <strong>${name}</strong>!<br>
+        Зв'яжемось з вами на ${phone}<br>для підтвердження.
+      </p>
+      <br>
+      <button onclick="switchTab('catalog')" style="background:var(--pink);border:none;border-radius:12px;color:#fff;padding:12px 28px;font-size:15px;font-weight:700;cursor:pointer">
+        На головну
+      </button>
+    </div>`;
+    document.getElementById('orderFormBlock').style.display = 'none';
+  }
+
+  // ── NAVIGATION ──
+  function switchTab(tab) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + tab).classList.add('active');
+    const tb = document.getElementById('tab-' + tab);
+    if (tb) tb.classList.add('active');
+    if (tab === 'cart') renderCart();
+    window.scrollTo(0, 0);
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── INIT ──
+  renderCatalog('all');
+  renderCustom();
+</script>
+</body>
+</html>
+```
+
